@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Chat · Cooperadora ES 65{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0"><i class="bi bi-chat-dots"></i> Chat con socios</h2>
+</div>
+
+<div class="row g-4">
+    <!-- Enviar mensaje -->
+    <div class="col-lg-4">
+        <div class="card p-3">
+            <h5 class="card-title">Nuevo mensaje</h5>
+            <form method="post" action="/chat/enviar">
+                <div class="mb-3">
+                    <label class="form-label">Asunto</label>
+                    <input type="text" name="asunto" class="form-control" placeholder="Opcional">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Para</label>
+                    <select name="destinatario_id" class="form-select">
+                        <option value="">Todos los socios (general)</option>
+                        {% for s in socios %}
+                        <option value="{{ s.id }}">{{ s.apellido }}, {{ s.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Mensaje *</label>
+                    <textarea name="contenido" class="form-control" rows="4" required
+                              placeholder="Escribí el aviso o la tarea que hay que hacer..."></textarea>
+                </div>
+                {% if user.es_admin %}
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" name="requiere_respuesta" value="true" id="reqResp">
+                    <label class="form-check-label" for="reqResp">
+                        Requiere respuesta de los socios
+                    </label>
+                </div>
+                {% endif %}
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-send"></i> Enviar
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Mensajes -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-white">
+                <strong>Mensajes recientes</strong>
+            </div>
+            <div class="list-group list-group-flush" style="max-height: 500px; overflow-y: auto;">
+                {% for msg in mensajes %}
+                <div class="list-group-item">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <strong>{{ msg.remitente.nombre }} {{ msg.remitente.apellido }}</strong>
+                            {% if msg.destinatario %}
+                            → {{ msg.destinatario.nombre }} {{ msg.destinatario.apellido }}
+                            {% else %}
+                            <span class="badge bg-info">General</span>
+                            {% endif %}
+                            {% if msg.requiere_respuesta %}
+                            <span class="badge bg-warning text-dark">Requiere respuesta</span>
+                            {% endif %}
+                        </div>
+                        <small class="text-muted">{{ msg.created_at.strftime("%d/%m/%Y %H:%M") }}</small>
+                    </div>
+                    {% if msg.asunto %}
+                    <div class="fw-semibold mt-1">{{ msg.asunto }}</div>
+                    {% endif %}
+                    <p class="mb-1 mt-1">{{ msg.contenido }}</p>
+
+                    {% if msg.respuestas %}
+                    <div class="ms-3 mt-2 border-start ps-3">
+                        {% for r in msg.respuestas %}
+                        <div class="small text-muted">
+                            <strong>{{ r.socio.nombre }}:</strong> {{ r.contenido }}
+                            <span class="text-muted">({{ r.created_at.strftime("%d/%m %H:%M") }})</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% else %}
+                <div class="list-group-item text-center text-muted py-5">
+                    No hay mensajes todavía.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

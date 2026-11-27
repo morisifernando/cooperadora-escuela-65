@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Ingresos / Egresos · Cooperadora ES 65{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0"><i class="bi bi-arrow-left-right"></i> Ingresos y Egresos</h2>
+</div>
+
+<div class="row g-4">
+    <!-- Formulario de carga -->
+    <div class="col-lg-4">
+        <div class="card p-3">
+            <h5 class="card-title">Cargar movimiento</h5>
+            <form method="post" action="/movimientos/nuevo">
+                <div class="mb-3">
+                    <label class="form-label">Caja</label>
+                    <select name="caja_id" class="form-select" required>
+                        {% for c in cajas %}
+                        <option value="{{ c.id }}">{{ c.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Tipo</label>
+                    <select name="tipo" class="form-select" required>
+                        <option value="ingreso">Ingreso (Debe)</option>
+                        <option value="egreso">Egreso (Haber)</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Monto ($)</label>
+                    <input type="number" name="monto" class="form-control" step="0.01" min="0.01" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Concepto</label>
+                    <input type="text" name="concepto" class="form-control" required
+                           placeholder="Ej: Cuota socio, Compra materiales">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Observaciones</label>
+                    <textarea name="observaciones" class="form-control" rows="2"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-plus-circle"></i> Guardar
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Listado -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-white">
+                <strong>Últimos movimientos</strong>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Caja</th>
+                            <th>Concepto</th>
+                            <th class="text-end">Debe</th>
+                            <th class="text-end">Haber</th>
+                            <th>Usuario</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in movimientos %}
+                        <tr>
+                            <td class="small">{{ m.fecha.strftime("%d/%m/%Y %H:%M") }}</td>
+                            <td>{{ m.caja.nombre }}</td>
+                            <td>{{ m.concepto }}</td>
+                            <td class="text-end debe">
+                                {% if m.debe > 0 %}${{ "{:,.2f}".format(m.debe) }}{% else %}—{% endif %}
+                            </td>
+                            <td class="text-end haber">
+                                {% if m.haber > 0 %}${{ "{:,.2f}".format(m.haber) }}{% else %}—{% endif %}
+                            </td>
+                            <td class="small">{{ m.usuario.nombre }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">No hay movimientos todavía.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

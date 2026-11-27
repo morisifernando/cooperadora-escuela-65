@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Nuevo socio · Cooperadora ES 65{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <h2 class="mb-4"><i class="bi bi-person-plus"></i> Nuevo socio</h2>
+
+        {% if clave_generada %}
+        <div class="alert alert-success">
+            <h5 class="alert-heading">¡Socio creado correctamente!</h5>
+            <p class="mb-1"><strong>Usuario:</strong> <code>{{ socio.username }}</code></p>
+            <p class="mb-1"><strong>Clave generada:</strong> <code class="fs-5">{{ clave_generada }}</code></p>
+            <hr>
+            <p class="mb-0 small">
+                <i class="bi bi-exclamation-triangle"></i>
+                Anotá esta clave y entregásela al socio. <strong>No se vuelve a mostrar</strong>.
+            </p>
+            <a href="/socios" class="btn btn-success mt-3">Volver al listado</a>
+            <a href="/socios/nuevo" class="btn btn-outline-primary mt-3">Cargar otro socio</a>
+        </div>
+        {% else %}
+
+        <div class="card p-4">
+            <form method="post" action="/socios/nuevo">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Nombre *</label>
+                        <input type="text" name="nombre" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Apellido *</label>
+                        <input type="text" name="apellido" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">DNI *</label>
+                        <input type="text" name="dni" class="form-control" required placeholder="Sin puntos">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Cargo</label>
+                        <input type="text" name="cargo" class="form-control"
+                               placeholder="Ej: Tesorera, Vocal, Socio">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Domicilio / Lugar donde vive</label>
+                        <input type="text" name="domicilio" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Celular</label>
+                        <input type="text" name="celular" class="form-control" placeholder="Ej: 11 2345-6789">
+                    </div>
+                </div>
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg"></i> Crear socio y generar clave
+                    </button>
+                    <a href="/socios" class="btn btn-outline-secondary">Cancelar</a>
+                </div>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
